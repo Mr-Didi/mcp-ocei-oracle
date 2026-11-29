@@ -18,7 +18,7 @@ jobs:
       - name: Install huggingface_hub
         run: pip install --quiet huggingface_hub
 
-      - name: Upload ledger and YAML-tagged Dataset Card to Hugging Face
+      - name: Upload ledger, open kernel and YAML-tagged Dataset Card to Hugging Face
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_DATASET_REPO: ${{ secrets.HF_DATASET_REPO }}
@@ -34,7 +34,7 @@ jobs:
           hf_frontmatter = textwrap.dedent("""\
           ---
           license: cc-by-4.0
-          pretty_name: OCEI v2.3 Orbital Compute & Live Grid Arbitrage Cryptographic Ledger
+          pretty_name: OCEI v2.4 Orbital Compute & 4-Hub Live Grid Arbitrage Cryptographic Ledger
           task_categories:
             - time-series-forecasting
             - tabular-regression
@@ -73,16 +73,16 @@ jobs:
               path_in_repo="README.md",
               repo_id=repo_id,
               repo_type="dataset",
-              commit_message="sync(ocei): update Dataset Card with explicit train split YAML",
+              commit_message="sync(ocei): update Dataset Card for OCEI v2.4",
           )
-          for doc in ("GOVERNANCE.md", "AUDIT_VERIFICATION.md"):
+          for doc in ("GOVERNANCE.md", "AUDIT_VERIFICATION.md", "CITATION.cff", "ocei_kernel.py", "ocei_rfc8785.py"):
               if os.path.exists(doc):
                   api.upload_file(
                       path_or_fileobj=doc,
                       path_in_repo=doc,
                       repo_id=repo_id,
                       repo_type="dataset",
-                      commit_message=f"sync(ocei): update {doc}",
+                      commit_message=f"sync(ocei): update {doc} (v2.4.0)",
                   )
-          print(f"Synced OCEI v2.3 ledger + YAML card to https://huggingface.co/datasets/{repo_id}")
+          print(f"Synced OCEI v2.4 ledger + open kernel + YAML card to https://huggingface.co/datasets/{repo_id}")
           PY
