@@ -1,0 +1,25 @@
+name: OCEI v2.4 Kernel & Live Attestation CI
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install cryptography for pinned ES256 verification
+        run: pip install cryptography
+      - name: Run OCEI v2.4 Golden-Master & Historical Storm Physics Suite
+        run: python ocei_kernel.py
+      - name: Verify live RFC-8785 + pinned ES256 signatures across 5 endpoints
+        run: python ocei_rfc8785.py
+      - name: Smoke-test Python SDK & pinned verification
+        run: python sdk/ocei_router.py
