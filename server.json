@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Mr-Didi/mcp-ocei-oracle",
-  "title": "OCEI v2.3 Orbital Compute & Arbitrage Oracle",
-  "description": "ES256-attested orbital AI physics, NOAA weather, D1 TWAP & $/MTok ERCOT/PJM/EPEX arbitrage oracle.",
+  "title": "OCEI v2.4 Orbital Compute & Arbitrage Oracle",
+  "description": "RFC-8785 ES256 orbital AI physics, NOAA SOLAR-1, D1 TWAP & 4-hub ERCOT/PJM/EPEX arbitrage oracle.",
   "repository": {
     "url": "https://github.com/Mr-Didi/mcp-ocei-oracle",
     "source": "github"
   },
-  "version": "2.3.0",
+  "version": "2.4.0",
   "remotes": [
     {
       "type": "streamable-http",
