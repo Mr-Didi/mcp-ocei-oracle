@@ -157,7 +157,14 @@ if __name__ == "__main__":
         "https://orbitcompute.ai/v1/telemetry/live-grids",
         "https://orbitcompute.ai/v1/datasets/historical-storms",
     ]:
-        with urllib.request.urlopen(ep, timeout=10) as resp:
+        req = urllib.request.Request(
+            ep,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "OCEI-CI-Verifier/2.4 (+https://github.com/Mr-Didi/mcp-ocei-oracle)",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         ok, info = verify_attested_payload(data)
         print(f"{'PASS' if ok else 'FAIL'} | {ep} | {info}")
