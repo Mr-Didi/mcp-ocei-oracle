@@ -22,7 +22,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Fetch live OCEI state, verify chain & append ledger
+      - name: Install cryptography for pinned ES256 verification
+        run: python3 -m pip install --quiet cryptography
+
+      - name: Fetch live OCEI state, verify RFC-8785 + ES256 & append ledger
         run: python3 scripts/append_ledger.py
 
       - name: Commit and push immutable ledger entry
