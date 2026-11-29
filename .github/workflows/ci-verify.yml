@@ -15,11 +15,37 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Install cryptography for pinned ES256 verification
-        run: pip install cryptography
+        run: pip install --quiet cryptography
       - name: Run OCEI v2.4 Golden-Master & Historical Storm Physics Suite
         run: python ocei_kernel.py
       - name: Verify live RFC-8785 + pinned ES256 signatures across 5 endpoints
         run: python ocei_rfc8785.py
       - name: Smoke-test Python SDK & pinned verification
         run: python sdk/ocei_router.py
+      - name: Verify immutable SHA-256 hash chain in ledger/
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, json
+          prev = "GENESIS_OCEI_V2_2_DOI_10_5281_ZENODO_24181722"
+          count = 0
+          for path in sorted(glob.glob("ledger/20*.jsonl")):
+              with open(path, encoding="utf-8") as f:
+                  for line in f:
+                      entry = json.loads(line)
+                      assert entry["prev_ledger_hash"] == prev, f"Chain break at seq {entry['sequence']}"
+                      core = {k: v for k, v in entry.items() if k != "ledger_entry_hash"}
+                      calc = hashlib.sha256(
+                          json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                      ).hexdigest()
+                      assert calc == entry["ledger_entry_hash"], f"Hash mismatch at seq {entry['sequence']}"
+                      prev = entry["ledger_entry_hash"]
+                      count += 1
+          assert count >= 30, f"Unexpected ledger length: {count}"
+          print(f"PASS | VERIFIED {count} IMMUTABLE LEDGER BLOCKS | HEAD={prev[:16]}...")
+          PY
+      - name: Syntax-check MCP stdio bridge (index.mjs)
+        run: node --check index.mjs
