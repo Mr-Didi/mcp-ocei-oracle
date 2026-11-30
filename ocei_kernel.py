@@ -570,10 +570,11 @@ def verify_golden_masters() -> bool:
     assert dl_test["ocei_standard"]["dispatch_directive"] == "MIGRATE_TO_TERRESTRIAL_DOWNLINK_BOUND"
     assert dl_test["token_economics_and_5yr_tco"]["orbital_cost_per_1m_tokens_usd"] > 20.0
 
-    att_test = evaluate_ocei_kernel(annual_attrition_pct=9.0, storm_mode="g0_quiet")
+  att_test = evaluate_ocei_kernel(annual_attrition_pct=9.0, storm_mode="g0_quiet")
     assert att_test["credit_underwriting_and_covenants"]["implied_orbital_payback_years"] == 0.8
     assert att_test["credit_underwriting_and_covenants"]["implied_net_cashflow_payback_years_72pct_ebitda"] == 1.11
-   halloween = evaluate_ocei_kernel(storm_mode="halloween_2003")
+
+    halloween = evaluate_ocei_kernel(storm_mode="halloween_2003")
     assert halloween["ocei_standard"]["ocei_spot_realtime_score"] == 697.1
     assert halloween["space_weather_and_young_daly_checkpointing"]["net_effective_compute_availability_pct"] == 80.93
     assert halloween["token_economics_and_5yr_tco"]["orbital_cost_per_1m_tokens_usd"] == 0.6208
@@ -594,6 +595,7 @@ if __name__ == "__main__":
         "verified_vectors": [
             "GM-1_G0_TARGET", "GM-2_FCC_575_AI1", "GM-3_G3_STORM", "GM-4_G5_CARRINGTON",
             "GM-5_CONSERVATIVE", "GM-6_CURRENT_2026", "G6_GANNON_207PFU",
-            "A1_A2_J2_SOLSTICE_89D", "NEU3_DOWNLINK_BOUND", "NEU3_ATTRITION_PAYBACK"
+            "HALLOWEEN_2003_29500PFU", "A1_A2_J2_SOLSTICE_89D",
+            "NEU3_DOWNLINK_BOUND", "NEU3_ATTRITION_PAYBACK"
         ],
     }, indent=2))
