@@ -3,6 +3,22 @@
 All notable changes to the OCEI physics kernel, telemetry pipeline, cryptographic attestation, and agent protocol layer are documented in this file.
 Zenodo Concept DOI (resolves to all versions): [`10.5281/zenodo.24181719`](https://doi.org/10.5281/zenodo.24181719).
 
+## [2.4.0] - 2026-11-30 (Hardened Release — Audit & Data-Quality Reconciliation)
+
+### Astrodynamics, Physics & Economics
+- **J2 Dawn-Dusk SSO Annual Solstice Eclipse Envelope (`A1`/`A2`/`NEU-1`):** Replaced legacy year-round zero-eclipse text with exact J2 circular precession geometry (`650 km` SSO: `276` sunlit days/yr + `89` solstice eclipse days/yr up to `19.68 min`, `96.05%` annual mean sunlit; `575 km` FCC DA 26-1273 SSO: `97` days up to `21.12 min`, `95.31%` annual mean; year-round zero-eclipse Dawn-Dusk SSO begins near `1,400 km` in the inner Van Allen proton belt). Added explicit comparison between Seasonal Solstice Power-Gating (`+4.11%` 5-yr token cost, `0 t` extra battery) and full worst-day battery sizing (`+154.1 t` raw / `+181.8 t` MMOD).
+- **Coupled Downlink Saturation & Attrition Economics (`NEU-3`):** Coupled `downlink_throughput_cap_factor` and 5-year unrepairable hardware attrition survival integral `S(r)` directly into sustained token throughput, `USD/MTok`, gross/net payback years, and dispatch verdicts (`MIGRATE_TO_TERRESTRIAL_DOWNLINK_BOUND`).
+- **Historical Storm Replay Correction (`G6`):** Corrected May 2024 Gannon G5 storm peak proton flux to official NOAA SWPC SPE peak `207.0 pfu` (`2024-05-10T17:45:00Z`, `OCEI-Spot 850.0`, `89.67%` availability).
+- **Explicit Assumptions, Boundaries & External-Model Reconciliation (`D11`/`A4`/`M7`/`A14`):** Added Section 08 to `/ocei` documenting the isothermal two-phase radiator model, Brownfield `710M USD` cooling delta, Greenfield token-parity vs. equal-dollar definition, and parameter bridge to `spacedc-mdao` / `orbital-compute`.
+
+### Telemetry & Data Quality
+- **NOAA Planetary Kp Primary + Boulder K Secondary (`A17`):** Switched primary `geomagnetic_kp_index` and storm triggers to official NOAA 1-min Planetary Kp (`noaa/planetary_k_index_1m`), while preserving Boulder local station K (`noaa/boulder_k_index_1m`) separately as `geomagnetic_boulder_k_index` and Prometheus metric `ocei_space_weather_boulder_k`.
+- **PJM 12-Slot 60-Minute Rolling Mean (`G1`/`G2`):** Upgraded PJM Western Hub and PJM Dominion VA ingestion to 12-slot (60m) RT rolling mean to suppress single 5-min LMP spikes, retaining `price_last_5m`, `n_intervals`, `market_type` (`RT`/`DA`), and `mtu_minutes`.
+- **Carry-Forward Guard & Honest FX Labeling (`G3`/`G5`):** Added per-stream `quality` flags (`measured`/`carried_forward`/`fallback`) with `prevNoaa` carry-forward across transient upstream timeouts, and labeled ECB EUR/USD explicitly as `ecb_daily_reference` (`fx_reference_date`) rather than `live`.
+
+### Security, Protocols & Discovery
+- **Signing-Gadget Closure (`S2`) & HTTP 301 Hardening (`S1`):** Enforced strict `^[A-Za-z0-9_-]{8,64}$` validation (`HTTP 422`) on `X-Request-Nonce` / `nonce`; enforced canonical `301` HTTP-to-HTTPS redirect at both Cloudflare Rules and Worker layers.
+- **CORS, Replay & MCP Metadata (`NEU-5`/`M3`/`S3`/`C1`/`G12`):** Restricted `OPTIONS /v1/consortium/inquiry` CORS to `orbitcompute.ai`; enforced `HTTP 400` on unsupported `MCP-Protocol-Version` headers; added `signed_utc`/`valid_until_utc` to `live-grids`, `history`, and `historical-storms`; added `title`, all `29` parameter descriptions, and `openWorldHint: true` to MCP tools; enriched JSON-LD `Dataset` markup and `sitemap.xml` `<lastmod>`.
 ## [2.4.0] — 2026-11-29
 
 ### Security & Cryptography
