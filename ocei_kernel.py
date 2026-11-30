@@ -573,7 +573,17 @@ def verify_golden_masters() -> bool:
     att_test = evaluate_ocei_kernel(annual_attrition_pct=9.0, storm_mode="g0_quiet")
     assert att_test["credit_underwriting_and_covenants"]["implied_orbital_payback_years"] == 0.8
     assert att_test["credit_underwriting_and_covenants"]["implied_net_cashflow_payback_years_72pct_ebitda"] == 1.11
+   halloween = evaluate_ocei_kernel(storm_mode="halloween_2003")
+    assert halloween["ocei_standard"]["ocei_spot_realtime_score"] == 697.1
+    assert halloween["space_weather_and_young_daly_checkpointing"]["net_effective_compute_availability_pct"] == 80.93
+    assert halloween["token_economics_and_5yr_tco"]["orbital_cost_per_1m_tokens_usd"] == 0.6208
+    assert halloween["ocei_standard"]["breakeven_grid_usd_mwh"] == 28.91
     return True
+
+
+_round = js_round
+SENSITIVITY_TRACKS = REALISM_MODES
+run_golden_master_suite = verify_golden_masters
 
 
 if __name__ == "__main__":
