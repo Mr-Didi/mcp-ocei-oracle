@@ -570,7 +570,7 @@ def verify_golden_masters() -> bool:
     assert dl_test["ocei_standard"]["dispatch_directive"] == "MIGRATE_TO_TERRESTRIAL_DOWNLINK_BOUND"
     assert dl_test["token_economics_and_5yr_tco"]["orbital_cost_per_1m_tokens_usd"] > 20.0
 
-  att_test = evaluate_ocei_kernel(annual_attrition_pct=9.0, storm_mode="g0_quiet")
+    att_test = evaluate_ocei_kernel(annual_attrition_pct=9.0, storm_mode="g0_quiet")
     assert att_test["credit_underwriting_and_covenants"]["implied_orbital_payback_years"] == 0.8
     assert att_test["credit_underwriting_and_covenants"]["implied_net_cashflow_payback_years_72pct_ebitda"] == 1.11
 
