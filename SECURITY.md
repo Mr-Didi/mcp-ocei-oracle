@@ -16,3 +16,9 @@
 - **Security Contact (RFC 9116):** `contact@orbitcompute.ai` (`https://orbitcompute.ai/.well-known/security.txt`)
 - **Scope:** Signature verification flaws, RFC-8785 canonicalization mismatches, MCP/A2A protocol injection, parameter validation bypasses, or upstream telemetry poisoning.
 - **Zero-Auth Read-Only Architecture:** All core oracle endpoints (`GET /v1/*`, `POST /mcp`, `POST /a2a`, `GET /metrics`) are stateless, read-only, and require zero user credentials or API keys.
+
+## Request Binding, CORS & Read-Only MCP Security Policy (v2.4.0)
+
+- **Strict Nonce Binding (`S2`):** Optional `X-Request-Nonce` headers and `nonce` query parameters are strictly validated against `^[A-Za-z0-9_-]{8,64}$` before signing; malformed or oversized strings are rejected with `HTTP 422` (RFC 9457) to prevent arbitrary-text signing or prompt-injection smuggling.
+- **Origin Enforcement (`NEU-5` / `S10`):** State-changing `POST` and preflight `OPTIONS` requests on `/v1/consortium/inquiry` are origin-restricted to `https://orbitcompute.ai` and `https://api.orbitcompute.ai` and rate-limited. Read-only, zero-authentication public telemetry endpoints (`/v1/*`, `/mcp`, `/a2a`, `/metrics`) intentionally serve `Access-Control-Allow-Origin: *` to support browser-based verifiers, WebCrypto signature checks, and autonomous MCP clients without cookies or ambient credentials.
+- **Legacy v2.2 Key Revocation (`K1`):** Key `ocei-es256-global-v2.2` (RFC 7515 Appendix A.3 example vector used on bootstrap ledger entries seq 1-4, Nov 19-20, 2026) is permanently revoked and excluded from `/.well-known/jwks.json` `keys[]`. Verifiers must strictly pin `kid: ocei-es256-global-v2.3`.
