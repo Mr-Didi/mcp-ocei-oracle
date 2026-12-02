@@ -57,7 +57,7 @@ jobs:
             echo "No new Merkle or cursor changes to commit."
           fi
 
-d1-auto-backup-to-r2:
+  d1-auto-backup-to-r2:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
