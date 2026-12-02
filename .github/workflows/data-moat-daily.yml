@@ -57,41 +57,22 @@ jobs:
             echo "No new Merkle or cursor changes to commit."
           fi
 
-  d1-auto-backup-to-r2:
+d1-auto-backup-to-r2:
     runs-on: ubuntu-latest
     steps:
-      - name: Set up Node 20
-        uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
         with:
-          node-version: "20"
+          python-version: "3.11"
 
       - name: Export full D1 SQLite database & upload gzipped backup to R2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 12e6e01db00526d8a5613245c645f7ce
+          CLOUDFLARE_D1_DATABASE_ID: a069a54a-ba99-4dac-9d61-a4911d9eb7d5
+          CLOUDFLARE_R2_BUCKET: ocei-archive
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "CLOUDFLARE_API_TOKEN not set yet — skipping automated D1 export."
-            exit 0
-          fi
-          cat << 'EOF' > /tmp/wrangler-backup.toml
-          name = "orbitcompute-ai-node"
-          account_id = "12e6e01db00526d8a5613245c645f7ce"
-          [[d1_databases]]
-          binding = "OCEI_DB"
-          database_name = "ocei-telemetry-db"
-          database_id = "a069a54a-ba99-4dac-9d61-a4911d9eb7d5"
-          [[r2_buckets]]
-          binding = "OCEI_ARCHIVE"
-          bucket_name = "ocei-archive"
-          EOF
-          DAY=$(date -u +%Y-%m-%d)
-          YM=$(date -u +%Y/%m)
-          SQL_FILE="ocei-d1-${DAY}.sql"
-          npx --yes wrangler@latest d1 export ocei-telemetry-db --remote --config /tmp/wrangler-backup.toml --output="${SQL_FILE}"
-          test -s "${SQL_FILE}"
-          sha256sum "${SQL_FILE}" > "${SQL_FILE}.sha256"
-          gzip -9 "${SQL_FILE}"
-          npx --yes wrangler@latest r2 object put "ocei-archive/d1-backups/${YM}/${SQL_FILE}.gz" --config /tmp/wrangler-backup.toml --file="${SQL_FILE}.gz" --content-type="application/gzip" --remote
-          npx --yes wrangler@latest r2 object put "ocei-archive/d1-backups/${YM}/${SQL_FILE}.sha256" --config /tmp/wrangler-backup.toml --file="${SQL_FILE}.sha256" --content-type="text/plain" --remote
-          echo "D1 backup verified & uploaded to ocei-archive/d1-backups/${YM}/${SQL_FILE}.gz"
+          python scripts/backup_d1_to_r2.py
