@@ -1,19 +1,19 @@
 {
   "avail_mean": 97.78,
-  "daily_merkle_root_sha256": "b761d9bdcd6b2d65bcf41dbf9a092b4e885d42f61010e0cbcef50d3c783a73ba",
+  "daily_merkle_root_sha256": "bdc1fe3458ea7eb55f00b46d89b483672aadfe03796eb404669d6afb2d7f7f10",
   "day_utc": "2026-12-02",
-  "epex_mean": 237.54,
-  "ercot_mean": 24.08,
+  "epex_mean": 243.15,
+  "ercot_mean": 23.36,
   "kp_max": 2.33,
   "orbit_win_pct": 0,
   "pjm_dom_mean": 27.86,
-  "pjm_west_mean": 138.87,
+  "pjm_west_mean": 137.8,
   "proton_max": 0.3,
-  "snapshot_count": 63,
+  "snapshot_count": 67,
   "spot_max": 968.6,
   "spot_mean": 965.6,
   "spot_min": 957.7,
-  "stale_slots": 63,
+  "stale_slots": 67,
   "storm_slots": 0,
-  "updated_utc": "2026-12-02T15:30:24Z"
+  "updated_utc": "2026-12-02T16:30:24Z"
 }
