@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 OCEI v2.4 Direct Cloudflare REST API Backup (D1 -> R2)
-- Zero npm/wrangler dependencies (pure Python stdlib)
-- Calls Cloudflare D1 /export polling endpoint -> downloads full SQL dump
-- Computes SHA-256 + gzip -9 -> uploads both .sql.gz and .sha256 to R2 via REST API
+- Pure Python stdlib (0 external dependencies)
+- Supports both flat (result.signed_url) and nested (result.result.signed_url) D1 export schemas
+- Computes SHA-256 + gzip -9 -> uploads .sql.gz and .sha256 to R2 via REST API
 """
 import gzip
 import hashlib
@@ -38,10 +38,22 @@ def cf_request(method: str, url: str, body=None, content_type: str = "applicatio
         raise RuntimeError(f"Cloudflare API {method} {url} -> HTTP {err.code}: {err_body}") from err
 
 
+def extract_signed_url(res: dict):
+    if not isinstance(res, dict):
+        return None
+    if res.get("signed_url"):
+        return res["signed_url"]
+    nested = res.get("result")
+    if isinstance(nested, dict) and nested.get("signed_url"):
+        return nested["signed_url"]
+    return None
+
+
 def export_d1_sql() -> bytes:
     url = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/d1/database/{DATABASE_ID}/export"
     bookmark = None
     signed_url = None
+    last_res = None
     for attempt in range(1, 31):
         payload = {"output_format": "polling"}
         if bookmark:
@@ -51,16 +63,19 @@ def export_d1_sql() -> bytes:
         if not data.get("success"):
             raise RuntimeError(f"D1 export failed: {json.dumps(data)}")
         res = data.get("result") or {}
+        last_res = res
         if res.get("at_bookmark"):
             bookmark = res["at_bookmark"]
-        if res.get("signed_url"):
-            signed_url = res["signed_url"]
+        signed_url = extract_signed_url(res)
+        if signed_url:
             break
         status = res.get("status", "unknown")
-        print(f"[poll {attempt}] D1 export status={status} bookmark={bookmark}")
+        print(f"[poll {attempt}] D1 export status={status} bookmark={bookmark} keys={list(res.keys())}")
+        if status == "error":
+            raise RuntimeError(f"D1 export returned status=error: {json.dumps(res)}")
         time.sleep(2)
     if not signed_url:
-        raise RuntimeError("D1 export timed out without signed_url.")
+        raise RuntimeError(f"D1 export timed out without signed_url. Last response: {json.dumps(last_res)}")
     req = urllib.request.Request(signed_url, headers={"User-Agent": "OCEI-D1-Backup/2.4"})
     with urllib.request.urlopen(req, timeout=120) as resp:
         sql_bytes = resp.read()
