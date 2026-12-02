@@ -68,11 +68,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Export full D1 SQLite database & upload gzipped backup to R2
+      - name: Install boto3 for Backblaze B2 S3 mirroring
+        run: |
+          pip install --quiet boto3
+
+      - name: Export D1 + Pack Yesterday L0 (.tar.xz) -> Cloudflare R2 & Backblaze B2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 12e6e01db00526d8a5613245c645f7ce
           CLOUDFLARE_D1_DATABASE_ID: a069a54a-ba99-4dac-9d61-a4911d9eb7d5
           CLOUDFLARE_R2_BUCKET: ocei-archive
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
         run: |
           python scripts/backup_d1_to_r2.py
