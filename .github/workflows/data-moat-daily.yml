@@ -1,0 +1,97 @@
+name: OCEI Daily Data Moat (Parquet + Bitcoin OTS + D1 Backup)
+
+on:
+  schedule:
+    - cron: "10 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  harvest-and-anchor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Data Moat & OpenTimestamps dependencies
+        run: |
+          pip install --quiet cryptography pyarrow huggingface_hub opentimestamps-client
+
+      - name: Harvest 96/96 intraday snapshots, verify ES256 & sync Hugging Face Parquet
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          OCEI_BASE_URL: https://orbitcompute.ai
+          HF_REPO_ID: Orbitcompute/ocei-orbital-compute-ledger
+        run: |
+          python scripts/harvest_data_moat.py
+
+      - name: Stamp new daily Merkle checkpoints & upgrade pending Bitcoin OTS proofs
+        run: |
+          shopt -s nullglob
+          for f in ledger/ots/*.merkle.txt; do
+            if [ ! -f "${f}.ots" ]; then
+              ots stamp "$f" || true
+            fi
+          done
+          for p in ledger/ots/*.ots; do
+            ots upgrade "$p" || true
+          done
+
+      - name: Commit Merkle checkpoints, OTS proofs & cursor state
+        run: |
+          git config user.name "ocei-moat-bot"
+          git config user.email "contact@orbitcompute.ai"
+          git add ledger/merkle/ ledger/ots/ data/state/harvester_cursor.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(moat): daily 96/96 Merkle checkpoint & Bitcoin OTS anchor [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          else
+            echo "No new Merkle or cursor changes to commit."
+          fi
+
+  d1-auto-backup-to-r2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Export full D1 SQLite database & upload gzipped backup to R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 12e6e01db00526d8a5613245c645f7ce
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN not set yet — skipping automated D1 export."
+            exit 0
+          fi
+          cat << 'EOF' > /tmp/wrangler-backup.toml
+          name = "orbitcompute-ai-node"
+          account_id = "12e6e01db00526d8a5613245c645f7ce"
+          [[d1_databases]]
+          binding = "OCEI_DB"
+          database_name = "ocei-telemetry-db"
+          database_id = "a069a54a-ba99-4dac-9d61-a4911d9eb7d5"
+          [[r2_buckets]]
+          binding = "OCEI_ARCHIVE"
+          bucket_name = "ocei-archive"
+          EOF
+          DAY=$(date -u +%Y-%m-%d)
+          YM=$(date -u +%Y/%m)
+          SQL_FILE="ocei-d1-${DAY}.sql"
+          npx --yes wrangler@latest d1 export ocei-telemetry-db --remote --config /tmp/wrangler-backup.toml --output="${SQL_FILE}"
+          test -s "${SQL_FILE}"
+          sha256sum "${SQL_FILE}" > "${SQL_FILE}.sha256"
+          gzip -9 "${SQL_FILE}"
+          npx --yes wrangler@latest r2 object put "ocei-archive/d1-backups/${YM}/${SQL_FILE}.gz" --config /tmp/wrangler-backup.toml --file="${SQL_FILE}.gz" --content-type="application/gzip" --remote
+          npx --yes wrangler@latest r2 object put "ocei-archive/d1-backups/${YM}/${SQL_FILE}.sha256" --config /tmp/wrangler-backup.toml --file="${SQL_FILE}.sha256" --content-type="text/plain" --remote
+          echo "D1 backup verified & uploaded to ocei-archive/d1-backups/${YM}/${SQL_FILE}.gz"
