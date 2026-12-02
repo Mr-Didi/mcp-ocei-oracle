@@ -3,14 +3,10 @@
     "data/daily/ocei-daily-rollups.parquet": {
       "rows": 2,
       "sha256": "d1a9338badf8f491f6dab65e3e973d8b9f14d903a564b00f855153689b720496"
-    },
-    "data/intraday/ocei-15m-2026-12.parquet": {
-      "rows": 159,
-      "sha256": "0cf2ab90a259dc861815f437f3ecc2dfedddae8758bb733a64f578e7ae0ff22f"
     }
   },
   "last_harvested_id": 1118,
-  "last_run_utc": "2026-12-02T15:34:13Z",
+  "last_run_utc": "2026-12-02T15:42:11Z",
   "total_harvested": 1118,
   "verified_es256_total": 81
 }
