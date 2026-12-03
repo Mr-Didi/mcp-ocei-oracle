@@ -37,7 +37,7 @@ Connect any MCP client (Grok Bot, Claude Code, Codex, Cursor, OpenClaw, Pi, Herm
 {
   "mcpServers": {
     "ocei-oracle": {
-      "url": "[https://orbitcompute.ai/mcp](https://orbitcompute.ai/mcp)"
+      "url": "https://orbitcompute.ai/mcp"
     }
   }
 }
@@ -60,7 +60,7 @@ Native MCP **Resources** (`ocei://spec/v2.5`, `ocei://telemetry/live`, `ocei://g
 ## Repository Structure
 | Path | Role |
 | :--- | :--- |
-| `ocei_kernel.py` | Zero-dependency Python reference physics & economics kernel (`1:1` parity with live Worker `v2.5.0` + deterministic Golden-Master verification suite) |
+| `ocei_kernel.py` | Zero-dependency Python reference physics & economics kernel (`1:1` bit-identical parity with live Worker `v2.5.0` + 18 Golden-Master assertions) |
 | `ocei_rfc8785.py` | Strict IETF RFC 8785 (JCS) canonicalizer & pinned ECDSA P-256 (`ocei-es256-global-v2.3`) verifier |
 | `sdk/ocei_router.py` | Zero-auth Python SDK, MCP/REST client, batch simulator & pinned signature verifier |
 | `index.mjs` | Node.js stdio-to-Streamable-HTTP MCP bridge (`Dockerfile` & Glama/Registry target) |
@@ -106,6 +106,6 @@ Full cryptographic, key-pinning, and hash-chain verification instructions: [`AUD
   institution = {OrbitCompute.ai},
   year        = {2026},
   doi         = {10.5281/zenodo.24181719},
-  url         = {[https://orbitcompute.ai/ocei](https://orbitcompute.ai/ocei)}
+  url         = {https://orbitcompute.ai/ocei}
 }
 ```
