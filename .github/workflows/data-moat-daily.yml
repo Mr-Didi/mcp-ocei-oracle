@@ -2,7 +2,7 @@ name: OCEI Daily Data Moat (Parquet + Bitcoin OTS + D1 Backup)
 
 on:
   schedule:
-    - cron: "10 0 * * *"
+    - cron: "37 0 * * *"
   workflow_dispatch:
 
 permissions:
