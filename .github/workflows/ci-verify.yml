@@ -1,4 +1,4 @@
-name: OCEI v2.4 Kernel & Live Attestation CI
+name: OCEI v2.5 Kernel & Live Attestation CI
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
           node-version: "20"
       - name: Install cryptography for pinned ES256 verification
         run: pip install --quiet cryptography
-      - name: Run OCEI v2.4 Golden-Master & Historical Storm Physics Suite
+      - name: Run OCEI v2.5 Golden-Master & Historical Storm Physics Suite (18 Vectors)
         run: python ocei_kernel.py
       - name: Verify live RFC-8785 + pinned ES256 signatures across 5 endpoints
         run: python ocei_rfc8785.py
@@ -46,6 +46,15 @@ jobs:
                       count += 1
           assert count >= 30, f"Unexpected ledger length: {count}"
           print(f"PASS | VERIFIED {count} IMMUTABLE LEDGER BLOCKS | HEAD={prev[:16]}...")
+          PY
+      - name: Validate Colab underwriting notebook JSON & schema
+        run: |
+          python3 - <<'PY'
+          import json
+          with open("notebooks/ocei_underwriting_audit.ipynb", encoding="utf-8") as f:
+              nb = json.load(f)
+          assert nb.get("nbformat") == 4 and len(nb.get("cells", [])) >= 5
+          print(f"PASS | NOTEBOOK VALIDATED ({len(nb['cells'])} cells, nbformat {nb['nbformat']}.{nb.get('nbformat_minor', 0)})")
           PY
       - name: Syntax-check MCP stdio bridge (index.mjs)
         run: node --check index.mjs
