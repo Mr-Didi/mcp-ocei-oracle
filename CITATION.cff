@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-title: "OCEI v2.4: Orbital Compute Efficiency Index — Deterministic Thermodynamic, Radiative, Optical, Credit-Underwriting, and Token-Economic Reference Model"
-message: "If you use the OCEI v2.4 benchmark standard, open Python reference kernel, Cloudflare D1 ledger, or MCP/A2A oracle in your research or systems, please cite it using this metadata."
+title: "OCEI v2.5: Orbital Compute Efficiency Index — Deterministic Thermodynamic, Radiative, Optical, Credit-Underwriting, and Token-Economic Reference Model"
+message: "If you use the OCEI v2.5 benchmark standard, open Python reference kernel, Cloudflare D1 ledger, or Dual-Era MCP/A2A oracle in your research or systems, please cite it using this metadata."
 type: software
 authors:
   - name: "Spatial Compute Holdings // OrbitCompute Data Consortium"
@@ -13,8 +13,8 @@ identifiers:
     value: "10.5281/zenodo.24514074"
     description: "Zenodo v2.3.0 archival snapshot DOI"
 doi: "10.5281/zenodo.24181719"
-version: "2.4.0"
-date-released: "2026-11-29"
+version: "2.5.0"
+date-released: "2026-12-03"
 url: "https://orbitcompute.ai/ocei"
 repository-code: "https://github.com/Mr-Didi/mcp-ocei-oracle"
 license: MIT
@@ -26,3 +26,7 @@ keywords:
   - ai-infrastructure
   - model-context-protocol
   - a2a
+  - rfc-8785
+  - es256
+  - astrodynamics
+  - prometheus
