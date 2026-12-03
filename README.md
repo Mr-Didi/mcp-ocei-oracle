@@ -66,7 +66,7 @@ Native MCP **Resources** (`ocei://spec/v2.5`, `ocei://telemetry/live`, `ocei://g
 | `index.mjs` | Node.js stdio-to-Streamable-HTTP MCP bridge (`Dockerfile` & Glama/Registry target) |
 | `ledger/` | Immutable SHA-256 hash-chained cryptographic audit trail, daily RFC-9162 Merkle rollups & OTS proofs |
 | `k8s/keda-orbital-scaler.yaml` | Kubernetes / KEDA / Prometheus autoscaler manifest using fresh-hub US arbitrage & L1 storm failover |
-| `notebooks/ocei_underwriting_audit.ipynb` | 4-tab institutional Excel (`.xlsx`) underwriting & sensitivity matrix generator (Google Colab) |
+| `notebooks/ocei_underwriting_audit.ipynb` | 6-tab institutional Excel (`.xlsx`) underwriting & sensitivity matrix generator (Google Colab) |
 | `skills/` | 3 `agentskills.io`-compliant `SKILL.md` agent instruction sets |
 
 ## Core Protocol Endpoints
