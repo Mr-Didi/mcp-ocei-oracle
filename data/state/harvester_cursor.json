@@ -1,7 +1,16 @@
 {
-  "hf_uploaded": {},
-  "last_harvested_id": 3386,
-  "last_run_utc": "2026-12-27T06:30:59Z",
-  "total_harvested": 3386,
-  "verified_es256_total": 2349
+  "hf_uploaded": {
+    "data/daily/ocei-daily-rollups.parquet": {
+      "rows": 28,
+      "sha256": "0176d5de8f647093a47ede85794576a27d69260390770cf11a2d7c8f44931eb9"
+    },
+    "data/intraday/ocei-15m-2026-12.parquet": {
+      "rows": 2622,
+      "sha256": "05980840d5341ecd841302811578e162b93e1240f67e15cf94034ec83584fa31"
+    }
+  },
+  "last_harvested_id": 3581,
+  "last_run_utc": "2026-12-28T07:23:11Z",
+  "total_harvested": 3581,
+  "verified_es256_total": 2544
 }

@@ -1,0 +1,6 @@
+origin: orbitcompute.ai/ocei/v2.4
+day_utc: 2026-12-26
+snapshot_count: 96
+daily_merkle_root_sha256: b0f923a84c626bb415c0cd2bf70116cb5f8595b89b4fc9d73621e3140bbebec5
+pinned_key_id: ocei-es256-global-v2.3
+updated_utc: 2026-12-26T23:45:24Z
